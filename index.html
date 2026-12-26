@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF8EE">
+  <meta name="color-scheme" content="light">
+  <meta name="format-detection" content="telephone=no">
+  <title>喵饮记 · 小猫饮水手账</title>
+  <link rel="stylesheet" href="styles.css">
+    <meta name="description" content="喵饮记：一个纯本地离线的小猫每日饮水记录本。">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="喵饮记">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="./web.css">
+</head>
+<body>
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-drop" viewBox="0 0 24 24">
+        <path d="M12 2.7c-1.8 3.2-6.2 7.7-6.2 11.8a6.2 6.2 0 0 0 12.4 0C18.2 10.4 13.8 5.9 12 2.7Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="M3.8 10.7 12 3.8l8.2 6.9V20a1 1 0 0 1-1 1H4.8a1 1 0 0 1-1-1v-9.3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M9 21v-6.3h6V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24">
+        <path d="M5 20v-6M12 20V4M19 20V9M3 20h18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-paw" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="16" rx="6.1" ry="4.8" fill="currentColor"/>
+        <ellipse cx="5.4" cy="10.4" rx="2.5" ry="3.1" transform="rotate(-22 5.4 10.4)" fill="currentColor"/>
+        <ellipse cx="9.5" cy="6.6" rx="2.5" ry="3.3" transform="rotate(-8 9.5 6.6)" fill="currentColor"/>
+        <ellipse cx="14.5" cy="6.6" rx="2.5" ry="3.3" transform="rotate(8 14.5 6.6)" fill="currentColor"/>
+        <ellipse cx="18.6" cy="10.4" rx="2.5" ry="3.1" transform="rotate(22 18.6 10.4)" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="m6.5 6.5 11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 7.6V12l3 1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12M7 10.5l5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.7 4.7L19 6.8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M12 10.5v5.3" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        <circle cx="12" cy="7.8" r="1.15" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10.2" width="14" height="10" rx="2.7" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M8.2 10V7.7a3.8 3.8 0 0 1 7.6 0V10M12 14.2v2.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m9 5.5 6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24">
+        <rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        <path d="M8 13h2M14 13h2M8 16.5h2M14 16.5h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24">
+        <path d="M8.5 5 4 9.5 8.5 14M4.5 9.5h9a6 6 0 0 1 0 12H8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="M12 2.8c.6 5.3 3.9 8.6 9.2 9.2-5.3.6-8.6 3.9-9.2 9.2-.6-5.3-3.9-8.6-9.2-9.2 5.3-.6 8.6-3.9 9.2-9.2Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-bowl" viewBox="0 0 64 48">
+        <ellipse cx="32" cy="43.5" rx="26" ry="3.5" fill="currentColor" opacity=".12"/>
+        <path d="M9 23c7 4 39 4 46 0l-4 15c-7 5-31 5-38 0L9 23Z" fill="currentColor" opacity=".2"/>
+        <ellipse cx="32" cy="23" rx="23" ry="6.5" fill="currentColor" opacity=".34"/>
+        <ellipse cx="32" cy="23.7" rx="18" ry="4.4" fill="currentColor" opacity=".82"/>
+        <path d="M25 29.5c2.2 1.2 11.8 1.2 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+        <circle cx="32" cy="35" r="2.6" fill="currentColor" opacity=".55"/>
+        <circle cx="28.5" cy="31.6" r="1.25" fill="currentColor" opacity=".55"/>
+        <circle cx="32" cy="30.2" r="1.25" fill="currentColor" opacity=".55"/>
+        <circle cx="35.5" cy="31.6" r="1.25" fill="currentColor" opacity=".55"/>
+      </symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24">
+        <path d="m4 20 1-4.6L16.2 4.2a2 2 0 0 1 2.8 0l.8.8a2 2 0 0 1 0 2.8L8.6 19 4 20ZM14.5 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="cat-face" viewBox="0 0 100 100">
+        <path d="M21 47 15 15q-1-7 6-3l22 16Z" fill="#F3A35D"/>
+        <path d="M79 47 85 15q1-7-6-3L57 28Z" fill="#F3A35D"/>
+        <path d="M24 38 21 23l13 8Z" fill="#FFD0BC"/>
+        <path d="M76 38 79 23l-13 8Z" fill="#FFD0BC"/>
+        <ellipse cx="50" cy="55" rx="39" ry="34" fill="#F5A762"/>
+        <path d="M50 28v12M39 31l3 10M61 31l-3 10" fill="none" stroke="#D9793A" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="35" cy="55" r="4.3" fill="#4B2D24"/>
+        <circle cx="65" cy="55" r="4.3" fill="#4B2D24"/>
+        <circle cx="33.7" cy="53.6" r="1.3" fill="#FFFDF8"/>
+        <circle cx="63.7" cy="53.6" r="1.3" fill="#FFFDF8"/>
+        <ellipse cx="50" cy="66" rx="18" ry="12" fill="#FFE7CB"/>
+        <path d="M46 63q4-3 8 0-1.3 4-4 5-2.7-1-4-5Z" fill="#E17B7B"/>
+        <path d="M50 68q-2 4-6 2M50 68q2 4 6 2" fill="none" stroke="#70432F" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="24" cy="64" rx="6.5" ry="3.7" fill="#EF817A" opacity=".43"/>
+        <ellipse cx="76" cy="64" rx="6.5" ry="3.7" fill="#EF817A" opacity=".43"/>
+      </symbol>
+      <symbol id="cat-hero" viewBox="0 0 220 230">
+        <ellipse cx="110" cy="222" rx="75" ry="6.5" fill="#0A2D30" opacity=".28"/>
+        <path d="M151 194c37-4 46-42 28-56-10-8-21 0-16 11 4 7 13 5 13-2" fill="none" stroke="#E48B49" stroke-width="15" stroke-linecap="round"/>
+        <path d="M68 193c1-37 17-59 42-59s41 22 42 59Z" fill="#F3A15B"/>
+        <ellipse cx="110" cy="175" rx="28" ry="30" fill="#FFE2BD"/>
+        <path d="M76 162c8 5 12 11 14 20M144 162c-8 5-12 11-14 20M71 180c7 4 12 8 15 14M149 180c-7 4-12 8-15 14" fill="none" stroke="#D77638" stroke-width="5.5" stroke-linecap="round" opacity=".8"/>
+        <ellipse cx="88" cy="200" rx="17" ry="11" fill="#FFE5C5"/>
+        <ellipse cx="132" cy="200" rx="17" ry="11" fill="#FFE5C5"/>
+        <path d="M57 80 51 42q-1-8 7-4l34 22Z" fill="#F29B52"/>
+        <path d="M163 80 169 42q1-8-7-4l-34 22Z" fill="#F29B52"/>
+        <path d="m65 70-4-18q-1-5 4-2l17 11Z" fill="#FFC6B0"/>
+        <path d="m155 70 4-18q1-5-4-2l-17 11Z" fill="#FFC6B0"/>
+        <ellipse cx="110" cy="110" rx="61" ry="53" fill="#F4A35C"/>
+        <path d="M110 63v19M92 67l5 16M128 67l-5 16" fill="none" stroke="#D77537" stroke-width="5.5" stroke-linecap="round"/>
+        <circle cx="87" cy="110" r="7.2" fill="#4B2C22"/>
+        <circle cx="133" cy="110" r="7.2" fill="#4B2C22"/>
+        <circle cx="84.6" cy="107.3" r="2.2" fill="#FFF9EF"/>
+        <circle cx="130.6" cy="107.3" r="2.2" fill="#FFF9EF"/>
+        <ellipse cx="110" cy="130" rx="27" ry="20" fill="#FFE6C8"/>
+        <path d="M104.5 127q5.5-4.5 11 0-1.7 5.5-5.5 7-3.8-1.5-5.5-7Z" fill="#E27879"/>
+        <path d="M110 134q-3 6-9 3M110 134q3 6 9 3" fill="none" stroke="#6F4230" stroke-width="2.7" stroke-linecap="round"/>
+        <ellipse cx="71" cy="127" rx="9.5" ry="5.5" fill="#EF817A" opacity=".38"/>
+        <ellipse cx="149" cy="127" rx="9.5" ry="5.5" fill="#EF817A" opacity=".38"/>
+        <path d="M66 130 46 125M67 136l-18 4M154 130l20-5M153 136l18 4" fill="none" stroke="#7B4B36" stroke-width="2.2" stroke-linecap="round" opacity=".46"/>
+        <path d="M61 197c13 7 85 7 98 0l-7 19c-12 9-72 9-84 0Z" fill="#FFF4DE"/>
+        <ellipse cx="110" cy="196" rx="53" ry="11" fill="#FFFDF7"/>
+        <ellipse cx="110" cy="197" rx="43" ry="7" fill="#63C6D3"/>
+        <ellipse cx="100" cy="195" rx="14" ry="2.3" fill="#C6F2F4" opacity=".8"/>
+        <circle cx="110" cy="213" r="4.4" fill="#ED9956"/>
+        <circle cx="102.8" cy="208.7" r="2" fill="#ED9956"/>
+        <circle cx="107" cy="207" r="2.1" fill="#ED9956"/>
+        <circle cx="113" cy="207" r="2.1" fill="#ED9956"/>
+        <circle cx="117.2" cy="208.7" r="2" fill="#ED9956"/>
+        <path d="M170 171c-3 5-7 8-7 12a7 7 0 0 0 14 0c0-4-4-7-7-12Z" fill="#9FE3E8" opacity=".86"/>
+        <path d="M48 163c-2.5 4-5.5 6.5-5.5 10a5.5 5.5 0 0 0 11 0c0-3.5-3-6-5.5-10Z" fill="#9FE3E8" opacity=".5"/>
+        <circle cx="184" cy="147" r="3.2" fill="#9FE3E8" opacity=".5"/>
+        <circle cx="36" cy="143" r="2.4" fill="#FFD29B" opacity=".65"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app-shell" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-paw"></use></svg></span>
+        <span class="brand-copy">
+          <span class="brand-name">喵饮记</span>
+          <span class="brand-sub">小猫的每日饮水手账</span>
+        </span>
+      </div>
+      <button type="button" class="avatar-btn" id="avatarBtn" aria-label="打开小猫档案">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#cat-face"></use></svg>
+      </button>
+    </header>
+
+    <main id="main">
+      <!-- ───────────── 今天 ───────────── -->
+      <section class="page page-today" id="page-today" data-page="today" aria-label="今天的饮水记录">
+        <div class="today-head">
+          <div class="today-title">
+            <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>今天 · <span id="todayWeekday">周六</span></p>
+            <h1>今天也要好好喝水呀</h1>
+          </div>
+          <time class="date-tile" id="todayDateTile">
+            <span id="todayMonth">12月</span>
+            <b id="todayDay">26</b>
+          </time>
+        </div>
+
+        <section class="hero-card" id="heroCard" aria-label="今日饮水进度">
+          <span class="hero-orbit orbit-one" aria-hidden="true"></span>
+          <span class="hero-orbit orbit-two" aria-hidden="true"></span>
+          <div class="hero-copy">
+            <div class="hero-kicker">
+              <span class="hero-drop"><svg class="icon" aria-hidden="true"><use href="#i-drop"></use></svg></span>
+              <span><b id="heroCatName">小猫</b> 的今日饮水</span>
+            </div>
+            <div class="hero-amount" id="heroAmount"><span id="todayTotal">0</span><small>ml</small></div>
+            <div class="hero-meta">
+              <span>每日目标 <b id="heroGoal">180</b> ml</span>
+              <span class="hero-percent" id="heroPercent">0%</span>
+            </div>
+            <div class="hero-progress" id="heroProgress" role="progressbar" aria-label="今日饮水目标进度" aria-valuemin="0" aria-valuemax="180" aria-valuenow="0">
+              <span id="heroProgressFill"></span>
+            </div>
+            <p class="hero-status"><span class="status-dot" aria-hidden="true"></span><span id="heroStatusText">今天还没有记录，先喝一小口吧</span></p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 220 230"><use href="#cat-hero"></use></svg>
+          </div>
+          <span class="hero-star hs-one" aria-hidden="true"><svg class="icon"><use href="#i-star"></use></svg></span>
+          <span class="hero-star hs-two" aria-hidden="true"><svg class="icon"><use href="#i-star"></use></svg></span>
+        </section>
+
+        <section class="section quick-section" aria-labelledby="quickTitle">
+          <div class="section-head">
+            <h2 id="quickTitle">快速记一笔</h2>
+            <div class="section-actions">
+              <button type="button" class="text-btn text-btn-muted" id="editQuickBtn" aria-label="自定义快速按钮的饮水量">
+                <svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg>改快捷
+              </button>
+              <button type="button" class="text-btn" id="openCustomBtn">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>自定义
+              </button>
+            </div>
+          </div>
+          <div class="quick-grid">
+            <button type="button" class="quick-btn quick-a" data-quick-index="0" data-quick="12" aria-label="记录喝水 12 毫升">
+              <span class="quick-icon" aria-hidden="true"><svg class="icon"><use href="#i-drop"></use></svg></span>
+              <span class="quick-value"><span class="quick-plus">+</span><span class="quick-number">12</span><small>ml</small></span>
+              <span class="quick-label">轻点记录</span>
+            </button>
+            <button type="button" class="quick-btn quick-b" data-quick-index="1" data-quick="20" aria-label="记录喝水 20 毫升">
+              <span class="quick-icon" aria-hidden="true"><svg class="icon"><use href="#i-drop"></use></svg></span>
+              <span class="quick-value"><span class="quick-plus">+</span><span class="quick-number">20</span><small>ml</small></span>
+              <span class="quick-label">轻点记录</span>
+            </button>
+            <button type="button" class="quick-btn quick-c" data-quick-index="2" data-quick="30" aria-label="记录喝水 30 毫升">
+              <span class="quick-icon" aria-hidden="true"><svg class="icon"><use href="#i-drop"></use></svg></span>
+              <span class="quick-value"><span class="quick-plus">+</span><span class="quick-number">30</span><small>ml</small></span>
+              <span class="quick-label">轻点记录</span>
+            </button>
+            <button type="button" class="quick-btn quick-d" data-quick-index="3" data-quick="50" aria-label="记录喝水 50 毫升">
+              <span class="quick-icon" aria-hidden="true"><svg class="icon"><use href="#i-drop"></use></svg></span>
+              <span class="quick-value"><span class="quick-plus">+</span><span class="quick-number">50</span><small>ml</small></span>
+              <span class="quick-label">轻点记录</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="section records-section" aria-labelledby="todayRecordsTitle">
+          <div class="section-head">
+            <h2 id="todayRecordsTitle">今天的记录 <span class="count-badge" id="todayRecordCount">0</span></h2>
+            <button type="button" class="text-btn text-btn-quiet" id="undoLastBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-undo"></use></svg>撤销上一笔
+            </button>
+          </div>
+          <div class="record-list" id="todayRecordList"></div>
+        </section>
+      </section>
+
+      <!-- ───────────── 记录 ───────────── -->
+      <section class="page page-history" id="page-history" data-page="history" aria-label="饮水统计与历史记录" hidden>
+        <div class="page-head">
+          <p class="eyebrow">饮水足迹</p>
+          <h1>每一天的小进步，都算数</h1>
+          <p class="page-sub">看看最近喝得怎么样，也可以回看或补记任意一天。</p>
+        </div>
+
+        <div class="stats-layout">
+          <div class="stat-card stat-main">
+            <div class="stat-main-top">
+              <span class="stat-label">近 7 天平均</span>
+              <span class="stat-spark" aria-hidden="true"><svg class="icon"><use href="#i-drop"></use></svg></span>
+            </div>
+            <div class="stat-value"><b id="avgValue">0</b><small>ml</small></div>
+            <p id="avgGoalText">每日目标 180 ml</p>
+            <span class="stat-watermark" aria-hidden="true"><svg class="icon"><use href="#i-drop"></use></svg></span>
+          </div>
+          <div class="stat-small">
+            <span class="stat-icon stat-icon-mint" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
+            <div><span class="stat-small-label">达标天数</span><b><span id="goalDays">0</span><small> 天</small></b></div>
+          </div>
+          <div class="stat-small">
+            <span class="stat-icon stat-icon-butter" aria-hidden="true"><svg class="icon"><use href="#i-drop"></use></svg></span>
+            <div><span class="stat-small-label">7 日累计</span><b><span id="weekTotal">0</span><small> ml</small></b></div>
+          </div>
+        </div>
+
+        <section class="card chart-card" aria-labelledby="chartTitle">
+          <div class="card-head chart-head">
+            <div>
+              <p class="card-kicker">最近 7 天</p>
+              <h2 id="chartTitle">饮水趋势</h2>
+            </div>
+            <div class="legend">
+              <span><i class="legend-bar"></i>饮水量</span>
+              <span><i class="legend-dash"></i>目标</span>
+            </div>
+          </div>
+          <div class="chart-plot" id="chartPlot"></div>
+          <p class="chart-hint"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>点一点柱子，回看或补记当天的饮水</p>
+        </section>
+
+        <div class="section-head history-head">
+          <h2>每日记录</h2>
+          <span class="count-label" id="historyCount">共 0 天</span>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+
+      <!-- ───────────── 档案 ───────────── -->
+      <section class="page page-settings" id="page-settings" data-page="settings" aria-label="小猫档案和设置" hidden>
+        <div class="page-head">
+          <p class="eyebrow">小猫档案</p>
+          <h1>把目标调成适合它的节奏</h1>
+          <p class="page-sub">名字、目标、数据，都在这里打理。</p>
+        </div>
+
+        <section class="profile-card" aria-label="小猫问候">
+          <div class="profile-avatar" aria-hidden="true">
+            <span class="avatar-ring"></span>
+            <svg viewBox="0 0 100 100"><use href="#cat-face"></use></svg>
+          </div>
+          <div class="profile-bubble">
+            <p>喵～我是 <b id="profileCatName">小猫</b></p>
+            <span>每天多喝一点水，陪我更久一点。</span>
+          </div>
+          <span class="profile-deco deco-one" aria-hidden="true"><svg class="icon"><use href="#i-drop"></use></svg></span>
+          <span class="profile-deco deco-two" aria-hidden="true"></span>
+        </section>
+
+        <form class="card settings-form" id="settingsForm" novalidate>
+          <div class="form-head">
+            <div>
+              <p class="card-kicker">基本设置</p>
+              <h2>小猫的饮水小目标</h2>
+            </div>
+            <span class="edit-badge" aria-hidden="true"><svg class="icon"><use href="#i-pencil"></use></svg></span>
+          </div>
+
+          <div class="field">
+            <label for="catNameInput">小猫名字</label>
+            <div class="input-shell">
+              <svg class="icon" aria-hidden="true"><use href="#i-paw"></use></svg>
+              <input id="catNameInput" name="catName" type="text" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：橘子" aria-describedby="nameError">
+            </div>
+            <p class="field-error" id="nameError" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="goalInput">每日饮水目标</label>
+            <div class="goal-stepper">
+              <button type="button" class="stepper-btn" id="goalMinus" aria-label="目标减少 10 毫升">−</button>
+              <div class="goal-field">
+                <input id="goalInput" name="dailyGoal" type="number" inputmode="numeric" min="50" max="2000" step="10" aria-describedby="goalError">
+                <span>ml</span>
+              </div>
+              <button type="button" class="stepper-btn" id="goalPlus" aria-label="目标增加 10 毫升">+</button>
+            </div>
+            <div class="goal-presets" role="group" aria-label="常用目标值">
+              <button type="button" class="goal-preset" data-goal-preset="120">120</button>
+              <button type="button" class="goal-preset" data-goal-preset="150">150</button>
+              <button type="button" class="goal-preset" data-goal-preset="180">180</button>
+              <button type="button" class="goal-preset" data-goal-preset="220">220</button>
+            </div>
+            <p class="field-error" id="goalError" role="alert" hidden></p>
+          </div>
+
+          <p class="form-hint"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><span>每只猫的需求不同，请结合体重、饮食和兽医建议来设定。</span></p>
+          <button type="submit" class="primary-btn" id="saveSettingsBtn">保存设置<svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></button>
+        </form>
+
+        <section class="tip-card" aria-labelledby="tipTitle">
+          <div class="tip-head">
+            <span class="tip-icon" aria-hidden="true"><svg class="icon"><use href="#i-drop"></use></svg></span>
+            <h2 id="tipTitle">关于饮水目标</h2>
+          </div>
+          <ul>
+            <li>湿粮、罐头里也含有水分；目标是帮助你观察趋势的参考值。</li>
+            <li>如果饮水量突然明显变多或变少，建议咨询兽医。</li>
+          </ul>
+        </section>
+
+        <div class="section-head data-head">
+          <h2>数据管理</h2>
+        </div>
+        <div class="action-list">
+          <button type="button" class="action-row" id="exportBtn">
+            <span class="action-icon action-icon-export" aria-hidden="true"><svg class="icon"><use href="#i-download"></use></svg></span>
+            <span class="action-copy"><b>导出饮水记录</b><small>CSV 表格，可备份或分享</small></span>
+            <svg class="icon action-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </button>
+          <div class="action-divider" aria-hidden="true"></div>
+          <button type="button" class="action-row action-row-danger" id="clearAllBtn">
+            <span class="action-icon action-icon-danger" aria-hidden="true"><svg class="icon"><use href="#i-trash"></use></svg></span>
+            <span class="action-copy"><b>清空全部记录</b><small>删除所有日期的饮水数据</small></span>
+            <svg class="icon action-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </button>
+        </div>
+        <p class="privacy-note"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg><span>数据只保存在这台手机上，不上传网络</span></p>
+        <p class="app-version">喵饮记 <span>v1.0.2</span> · 本地离线版</p>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="主导航">
+      <button type="button" class="tab is-active" data-tab="today" aria-current="page">
+        <span class="tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-home"></use></svg></span>
+        <span>今天</span>
+      </button>
+      <button type="button" class="tab" data-tab="history">
+        <span class="tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-chart"></use></svg></span>
+        <span>记录</span>
+      </button>
+      <button type="button" class="tab" data-tab="settings">
+        <span class="tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-paw"></use></svg></span>
+        <span>档案</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="sheet-backdrop" data-close-sheet></div>
+    <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div id="sheetContent"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-icon" aria-hidden="true"><svg class="icon"><use href="#i-drop"></use></svg></span>
+    <span class="toast-text" id="toastText"></span>
+    <button type="button" class="toast-action" id="toastAction" hidden></button>
+  </div>
+
+  <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+
+  <noscript><div class="noscript">需要启用 JavaScript 才能使用喵饮记。</div></noscript>
+
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>

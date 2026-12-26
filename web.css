@@ -1,0 +1,38 @@
+/* Web/PWA additions for iPhone Safari and Home Screen standalone mode. */
+
+body {
+  overscroll-behavior-y: none;
+}
+
+.topbar {
+  padding-top: calc(13px + env(safe-area-inset-top, 0px));
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+.toast {
+  top: calc(14px + env(safe-area-inset-top, 0px));
+}
+
+.page {
+  padding-left: max(18px, env(safe-area-inset-left, 0px));
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+  padding-bottom: calc(126px + env(safe-area-inset-bottom, 0px));
+}
+
+.tabbar {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+@media (max-width: 359px) {
+  .topbar {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .page {
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+  }
+}

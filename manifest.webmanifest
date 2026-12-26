@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "喵饮记 · 小猫的每日饮水手账",
+  "short_name": "喵饮记",
+  "description": "一个纯本地离线的小猫每日饮水记录本，记录每天的喝水量、目标进度和最近 7 天趋势。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF8EE",
+  "theme_color": "#FFF8EE",
+  "categories": [
+    "health",
+    "lifestyle",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
