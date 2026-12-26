@@ -27,6 +27,7 @@
   var nameError = byId('nameError');
   var goalError = byId('goalError');
   var profileCatName = byId('profileCatName');
+  var importFileInput = byId('importFileInput');
 
   var state = loadState();
   var activeTab = 'today';
@@ -706,22 +707,55 @@
     return '' +
       '<div class="confirm-art" aria-hidden="true"><svg class="icon"><use href="#i-trash"></use></svg></div>' +
       '<h2 class="sheet-title" id="sheetTitle">清空全部饮水记录？</h2>' +
-      '<p class="confirm-copy">这会删除所有日期的饮水数据，且无法恢复。小猫的名字和每日目标会保留；建议先导出一份 CSV 备份。</p>' +
+      '<p class="confirm-copy">这会删除所有日期的饮水数据，且无法恢复。小猫的名字和每日目标会保留；建议先导出一份完整备份。</p>' +
       '<div class="confirm-actions">' +
         '<button type="button" class="ghost-btn" data-close-sheet>再想想</button>' +
         '<button type="button" class="danger-btn" data-sheet-action="confirm-clear">确认清空</button>' +
       '</div>';
   }
 
+  function formatBackupTime(iso) {
+    if (!iso) return '未知时间';
+    var moment = new Date(iso);
+    if (isNaN(moment.getTime())) return '未知时间';
+    return moment.getFullYear() + '年' + (moment.getMonth() + 1) + '月' + moment.getDate() + '日 '
+      + L.formatClock(moment, false);
+  }
+
+  function importConfirmSheetHtml(item) {
+    var imported = item.state;
+    var meta = item.meta || {};
+    var rows = [
+      ['备份里的小猫', imported.cat.name],
+      ['饮水记录', meta.recordCount + ' 笔 · ' + meta.dayCount + ' 天'],
+      ['每日目标', imported.cat.dailyGoal + ' ml'],
+      ['快捷按钮', imported.quickAmounts.join(' / ') + ' ml']
+    ].map(function (row) {
+      return '<div class="import-summary-row"><span>' + esc(row[0]) + '</span><b>' + esc(row[1]) + '</b></div>';
+    }).join('');
+    return '' +
+      '<div class="confirm-art import-art" aria-hidden="true"><svg class="icon"><use href="#i-upload"></use></svg></div>' +
+      '<h2 class="sheet-title" id="sheetTitle">恢复这份备份？</h2>' +
+      '<p class="confirm-copy import-copy">恢复后会替换当前小猫档案和全部饮水记录（当前有 ' + state.records.length + ' 笔），且无法撤销。</p>' +
+      '<div class="import-summary">' + rows + '</div>' +
+      '<p class="import-time">备份时间：' + esc(formatBackupTime(meta.exportedAt)) + '</p>' +
+      '<div class="confirm-actions">' +
+        '<button type="button" class="ghost-btn" data-close-sheet>先不恢复</button>' +
+        '<button type="button" class="danger-btn" data-sheet-action="confirm-import">替换并恢复</button>' +
+      '</div>';
+  }
+
   function renderSheet() {
     if (!modal) return;
-    sheet.classList.toggle('sheet-confirm', modal.type === 'confirm');
+    sheet.classList.toggle('sheet-confirm', modal.type === 'confirm' || modal.type === 'import-confirm');
     if (modal.type === 'add') {
       sheetContent.innerHTML = addSheetHtml(modal);
     } else if (modal.type === 'quick') {
       sheetContent.innerHTML = quickEditSheetHtml();
     } else if (modal.type === 'day') {
       sheetContent.innerHTML = daySheetHtml(modal.dateKey);
+    } else if (modal.type === 'import-confirm') {
+      sheetContent.innerHTML = importConfirmSheetHtml(modal.parsed);
     } else {
       sheetContent.innerHTML = confirmSheetHtml();
     }
@@ -922,6 +956,26 @@
     return String(value).replace(/[\\/:*?"<>|\r\n]+/g, '_').replace(/^\.+|\.+$/g, '').slice(0, 24) || '小猫';
   }
 
+  function downloadInBrowser(filename, content, mimeType) {
+    try {
+      var blob = new Blob([content], { type: mimeType });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      window.setTimeout(function () {
+        if (link.parentNode) link.parentNode.removeChild(link);
+        URL.revokeObjectURL(url);
+      }, 1000);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
   function exportCurrentData() {
     if (settingsDirty) {
       showToast('请先保存设置，再导出记录');
@@ -942,28 +996,107 @@
       }
       return;
     }
-    try {
-      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.style.display = 'none';
-      document.body.appendChild(link);
-      link.click();
-      window.setTimeout(function () {
-        if (link.parentNode) link.parentNode.removeChild(link);
-        URL.revokeObjectURL(url);
-      }, 1000);
-      showToast('CSV 已生成，请在下载中查看');
-    } catch (error) {
+    if (!downloadInBrowser(filename, csv, 'text/csv;charset=utf-8')) {
       showToast('导出失败，请重试');
+      return;
     }
+    showToast('CSV 已生成，请在下载中查看');
+  }
+
+  function exportCurrentBackup() {
+    if (settingsDirty) {
+      showToast('请先保存设置，再导出备份');
+      return;
+    }
+    haptic();
+    var backup = L.buildBackup(state, Date.now());
+    var json = JSON.stringify(backup, null, 2) + '\n';
+    var filename = '喵饮记_' + safeFilePart(state.cat.name) + '_完整备份_' + todayKey() + '.json';
+    if (bridge && typeof bridge.exportBackup === 'function') {
+      try {
+        bridge.exportBackup(filename, json);
+      } catch (error) {
+        showToast('无法打开导出面板，请重试');
+      }
+      return;
+    }
+    if (!downloadInBrowser(filename, json, 'application/json;charset=utf-8')) {
+      showToast('导出失败，请重试');
+      return;
+    }
+    showToast('完整备份已生成，请在下载中查看');
   }
 
   window.miaoOnExportResult = function (ok, message) {
     showToast(typeof message === 'string' && message ? message : (ok ? '已导出 CSV 记录' : '导出未完成'));
   };
+
+  function handleImportRaw(raw) {
+    var result = L.parseBackup(raw, Date.now());
+    if (!result.ok) {
+      showToast(result.error || '备份文件无法读取');
+      return;
+    }
+    haptic();
+    openSheet({ type: 'import-confirm', parsed: result }, null);
+  }
+
+  window.miaoOnImportResult = function (ok, payload) {
+    if (!ok) {
+      showToast(typeof payload === 'string' && payload ? payload : '导入未完成');
+      return;
+    }
+    handleImportRaw(payload);
+  };
+
+  function requestImportBackup() {
+    haptic();
+    if (bridge && typeof bridge.importBackup === 'function') {
+      try {
+        bridge.importBackup();
+      } catch (error) {
+        showToast('无法打开文件选择器，请重试');
+      }
+      return;
+    }
+    if (importFileInput) {
+      importFileInput.value = '';
+      importFileInput.click();
+    } else {
+      showToast('当前浏览器不支持导入文件');
+    }
+  }
+
+  function handleBrowserImportFile() {
+    var file = importFileInput && importFileInput.files && importFileInput.files[0];
+    if (!file) return;
+    if (file.size > L.MAX_BACKUP_CHARS) {
+      importFileInput.value = '';
+      showToast('备份文件太大，无法导入');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      importFileInput.value = '';
+      handleImportRaw(String(reader.result || ''));
+    };
+    reader.onerror = function () {
+      importFileInput.value = '';
+      showToast('读取备份文件失败，请重试');
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function confirmImportBackup() {
+    if (!modal || modal.type !== 'import-confirm') return;
+    haptic();
+    state = L.normalizeState(modal.parsed.state, Date.now());
+    settingsDirty = false;
+    var saved = commitState();
+    renderAll();
+    closeSheet();
+    if (saved) showToast('已恢复备份：' + state.records.length + ' 笔记录');
+  }
 
   function requestClearAll() {
     haptic();
@@ -1067,6 +1200,16 @@
       return;
     }
 
+    if (target.closest('#exportBackupBtn')) {
+      exportCurrentBackup();
+      return;
+    }
+
+    if (target.closest('#importBackupBtn')) {
+      requestImportBackup();
+      return;
+    }
+
     if (target.closest('#clearAllBtn')) {
       requestClearAll();
       return;
@@ -1121,6 +1264,11 @@
         confirmClearAll();
         return;
       }
+    } else if (modal.type === 'import-confirm') {
+      if (target.closest('[data-sheet-action="confirm-import"]')) {
+        confirmImportBackup();
+        return;
+      }
     }
   }
 
@@ -1161,6 +1309,10 @@
     clearSettingsError('goal');
     syncGoalPresets();
   });
+
+  if (importFileInput) {
+    importFileInput.addEventListener('change', handleBrowserImportFile);
+  }
 
   document.addEventListener('click', handleDocumentClick);
 

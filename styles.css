@@ -2055,6 +2055,16 @@ input:focus-visible {
   background: #E3F3EF;
 }
 
+.action-icon-backup {
+  color: #9A6D24;
+  background: #FFF0D2;
+}
+
+.action-icon-import {
+  color: #427EAA;
+  background: #E8F3FA;
+}
+
 .action-icon-danger {
   color: #CF6B55;
   background: #FFECE5;
@@ -2846,10 +2856,64 @@ input:focus-visible {
   line-height: 1.7;
 }
 
+.import-copy {
+  margin-bottom: 8px;
+}
+
 .confirm-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 9px;
+}
+
+.import-art {
+  color: #2F8C84;
+  background: #E4F4EF;
+  transform: rotate(3deg);
+}
+
+.import-summary {
+  margin: 10px 0 10px;
+  padding: 3px 13px;
+  text-align: left;
+  background: #FFF8F0;
+  border: 1px solid rgba(110, 82, 60, .08);
+  border-radius: 18px;
+}
+
+.import-summary-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(110, 82, 60, .07);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.import-summary-row:last-child {
+  border-bottom: 0;
+}
+
+.import-summary-row span {
+  flex: 0 0 auto;
+  color: var(--ink-faint);
+}
+
+.import-summary-row b {
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.import-time {
+  margin: 0 2px 11px;
+  color: var(--ink-faint);
+  font-size: 10px;
+  line-height: 1.6;
 }
 
 /* ───────────────────────── Toast & floating feedback ───────────────────────── */

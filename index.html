@@ -14,11 +14,11 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="喵饮记">
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png?v=1.0.3">
-    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180x180.png?v=1.0.3">
-    <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167x167.png?v=1.0.3">
-    <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152x152.png?v=1.0.3">
-    <link rel="apple-touch-icon" sizes="120x120" href="./apple-touch-icon-120x120.png?v=1.0.3">
+    <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png?v=1.0.4">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180x180.png?v=1.0.4">
+    <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167x167.png?v=1.0.4">
+    <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152x152.png?v=1.0.4">
+    <link rel="apple-touch-icon" sizes="120x120" href="./apple-touch-icon-120x120.png?v=1.0.4">
     <link rel="stylesheet" href="./web.css">
 </head>
 <body>
@@ -56,6 +56,9 @@
       </symbol>
       <symbol id="i-download" viewBox="0 0 24 24">
         <path d="M12 3v12M7 10.5l5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 15V3M7 7.5l5-5 5 5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </symbol>
       <symbol id="i-check" viewBox="0 0 24 24">
         <path d="m5 12.5 4.7 4.7L19 6.8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -388,14 +391,26 @@
             <svg class="icon action-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
           </button>
           <div class="action-divider" aria-hidden="true"></div>
+          <button type="button" class="action-row" id="exportBackupBtn">
+            <span class="action-icon action-icon-backup" aria-hidden="true"><svg class="icon"><use href="#i-download"></use></svg></span>
+            <span class="action-copy"><b>导出完整备份</b><small>JSON 文件，含小猫档案、记录和快捷值</small></span>
+            <svg class="icon action-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </button>
+          <div class="action-divider" aria-hidden="true"></div>
+          <button type="button" class="action-row" id="importBackupBtn">
+            <span class="action-icon action-icon-import" aria-hidden="true"><svg class="icon"><use href="#i-upload"></use></svg></span>
+            <span class="action-copy"><b>导入备份</b><small>从 JSON 备份恢复，会替换当前数据</small></span>
+            <svg class="icon action-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </button>
+          <div class="action-divider" aria-hidden="true"></div>
           <button type="button" class="action-row action-row-danger" id="clearAllBtn">
             <span class="action-icon action-icon-danger" aria-hidden="true"><svg class="icon"><use href="#i-trash"></use></svg></span>
             <span class="action-copy"><b>清空全部记录</b><small>删除所有日期的饮水数据</small></span>
             <svg class="icon action-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
           </button>
         </div>
-        <p class="privacy-note"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg><span>数据只保存在这台手机上，不上传网络</span></p>
-        <p class="app-version">喵饮记 <span>v1.0.3</span> · 本地离线版</p>
+        <p class="privacy-note"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg><span>数据只保存在当前设备，不上传网络</span></p>
+        <p class="app-version">喵饮记 <span>v1.0.4</span> · 本地离线版</p>
       </section>
     </main>
 
@@ -430,6 +445,7 @@
   </div>
 
   <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+  <input type="file" id="importFileInput" accept=".json,application/json" aria-label="选择喵饮记 JSON 备份文件" hidden>
 
   <noscript><div class="noscript">需要启用 JavaScript 才能使用喵饮记。</div></noscript>
 

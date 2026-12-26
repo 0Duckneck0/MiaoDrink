@@ -14,6 +14,10 @@
   var MAX_RECORD_AMOUNT = 2000;
   var MAX_RECORDS = 20000;
   var DEFAULT_QUICK_AMOUNTS = [12, 20, 30, 50];
+  var BACKUP_APP = 'MiaoDrink';
+  var BACKUP_KIND = 'backup';
+  var BACKUP_FORMAT_VERSION = 1;
+  var MAX_BACKUP_CHARS = 5 * 1024 * 1024;
 
   function pad2(value) {
     return value < 10 ? '0' + value : String(value);
@@ -318,6 +322,70 @@
     return lines.join('\r\n') + '\r\n';
   }
 
+  function buildBackup(state, now) {
+    var nowValue = Number(now) || Date.now();
+    var clean = normalizeState(state, nowValue);
+    return {
+      app: BACKUP_APP,
+      kind: BACKUP_KIND,
+      formatVersion: BACKUP_FORMAT_VERSION,
+      exportedAt: new Date(nowValue).toISOString(),
+      state: {
+        version: clean.version,
+        cat: { name: clean.cat.name, dailyGoal: clean.cat.dailyGoal },
+        quickAmounts: clean.quickAmounts.slice(),
+        records: clean.records.map(function (record) {
+          return { id: record.id, amount: record.amount, timestamp: record.timestamp };
+        })
+      }
+    };
+  }
+
+  function parseBackup(raw, now) {
+    var input = raw;
+    if (typeof input === 'string') {
+      if (input.charCodeAt(0) === 0xFEFF) input = input.slice(1);
+      if (input.length > MAX_BACKUP_CHARS) return { ok: false, error: '备份文件太大，无法导入' };
+      if (!input.trim()) return { ok: false, error: '备份文件是空的' };
+      try {
+        input = JSON.parse(input);
+      } catch (error) {
+        return { ok: false, error: '备份文件不是有效的 JSON' };
+      }
+    }
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, error: '这不是喵饮记的备份文件' };
+    }
+    if (input.app !== BACKUP_APP || input.kind !== BACKUP_KIND) {
+      return { ok: false, error: '这不是喵饮记的备份文件' };
+    }
+    if (input.formatVersion !== BACKUP_FORMAT_VERSION) {
+      return { ok: false, error: '不支持的备份格式版本' };
+    }
+    if (!input.state || typeof input.state !== 'object' || Array.isArray(input.state)) {
+      return { ok: false, error: '备份文件缺少数据' };
+    }
+    if (!Array.isArray(input.state.records)) {
+      return { ok: false, error: '备份文件缺少饮水记录' };
+    }
+
+    var clean = normalizeState(input.state, now);
+    var days = {};
+    clean.records.forEach(function (record) {
+      days[localDateKey(record.timestamp)] = true;
+    });
+    return {
+      ok: true,
+      error: '',
+      state: clean,
+      meta: {
+        exportedAt: typeof input.exportedAt === 'string' ? input.exportedAt : '',
+        recordCount: clean.records.length,
+        dayCount: Object.keys(days).length
+      }
+    };
+  }
+
   return {
     DEFAULT_CAT_NAME: DEFAULT_CAT_NAME,
     DEFAULT_GOAL: DEFAULT_GOAL,
@@ -325,6 +393,7 @@
     MAX_GOAL: MAX_GOAL,
     MAX_RECORD_AMOUNT: MAX_RECORD_AMOUNT,
     DEFAULT_QUICK_AMOUNTS: DEFAULT_QUICK_AMOUNTS,
+    MAX_BACKUP_CHARS: MAX_BACKUP_CHARS,
     localDateKey: localDateKey,
     parseDateKey: parseDateKey,
     addDays: addDays,
@@ -343,6 +412,8 @@
     summarizeDays: summarizeDays,
     aggregate: aggregate,
     goalProgress: goalProgress,
-    buildCsv: buildCsv
+    buildCsv: buildCsv,
+    buildBackup: buildBackup,
+    parseBackup: parseBackup
   };
 }));
